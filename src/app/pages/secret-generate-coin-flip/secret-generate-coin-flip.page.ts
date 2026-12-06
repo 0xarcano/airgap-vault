@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { IonContent } from '@ionic/angular'
 import { MnemonicSecret } from 'src/app/models/secret'
+import { DeviceService } from 'src/app/services/device/device.service'
 import { CoinFlipService } from 'src/app/services/coin-flip/coin-flip.service'
 import { ErrorCategory, handleErrorLocal } from 'src/app/services/error-handler/error-handler.service'
 import { NavigationService } from 'src/app/services/navigation/navigation.service'
@@ -22,7 +23,19 @@ export class SecretGenerateCoinFlipPage implements OnInit {
 
   private entropy: string = ''
 
-  constructor(private readonly navigationService: NavigationService, private readonly coinFlipService: CoinFlipService) {}
+  constructor(
+    private readonly navigationService: NavigationService,
+    private readonly coinFlipService: CoinFlipService,
+    private readonly deviceService: DeviceService
+  ) {}
+
+  public ionViewDidEnter(): void {
+    this.deviceService.enableScreenshotProtection({ routeBack: 'secret-generate-coin-flip' })
+  }
+
+  public ionViewWillLeave(): void {
+    this.deviceService.disableScreenshotProtection()
+  }
 
   ngOnInit() {}
 

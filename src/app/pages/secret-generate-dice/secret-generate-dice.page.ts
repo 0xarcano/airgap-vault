@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core'
 import { AlertController, IonContent } from '@ionic/angular'
 import { TranslateService } from '@ngx-translate/core'
 import { MnemonicSecret } from 'src/app/models/secret'
+import { DeviceService } from 'src/app/services/device/device.service'
 import { DiceRollService, DiceRollType } from 'src/app/services/dice-roll/dice-roll.service'
 import { ErrorCategory, handleErrorLocal } from 'src/app/services/error-handler/error-handler.service'
 import { NavigationService } from 'src/app/services/navigation/navigation.service'
@@ -30,8 +31,17 @@ export class SecretGenerateDicePage implements OnInit {
     private readonly alertController: AlertController,
     private readonly translateService: TranslateService,
     private readonly navigationService: NavigationService,
-    private readonly diceRollService: DiceRollService
+    private readonly diceRollService: DiceRollService,
+    private readonly deviceService: DeviceService
   ) {}
+
+  public ionViewDidEnter(): void {
+    this.deviceService.enableScreenshotProtection({ routeBack: 'secret-generate-dice' })
+  }
+
+  public ionViewWillLeave(): void {
+    this.deviceService.disableScreenshotProtection()
+  }
 
   ngOnInit() {}
 

@@ -2,6 +2,7 @@ import { Component, ViewChild } from '@angular/core'
 import { ActivatedRoute } from '@angular/router'
 import { IonContent } from '@ionic/angular'
 import { MnemonicSecret } from 'src/app/models/secret'
+import { DeviceService } from 'src/app/services/device/device.service'
 import { ErrorCategory, handleErrorLocal } from 'src/app/services/error-handler/error-handler.service'
 import { NavigationService } from 'src/app/services/navigation/navigation.service'
 import { SecretsService } from 'src/app/services/secrets/secrets.service'
@@ -35,6 +36,7 @@ export class SocialRecoveryGenerateShareValidatePage {
   constructor(
     private readonly secretsService: SecretsService,
     private readonly navigationService: NavigationService,
+    private readonly deviceService: DeviceService,
     route: ActivatedRoute
   ) {
     route.params.subscribe((_) => {
@@ -43,6 +45,14 @@ export class SocialRecoveryGenerateShareValidatePage {
       this.secret = this.navigationService.getState().secret
       this.required = this.navigationService.getState().required
     })
+  }
+
+  public ionViewDidEnter(): void {
+    this.deviceService.enableScreenshotProtection({ routeBack: 'social-recovery-generate-share-validate' })
+  }
+
+  public ionViewWillLeave(): void {
+    this.deviceService.disableScreenshotProtection()
   }
 
   public onComplete(isCorrect: boolean) {
