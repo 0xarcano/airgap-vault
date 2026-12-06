@@ -132,10 +132,9 @@
     "@airgap/sapling-wasm" "^0.0.9"
     "@polkadot/wasm-crypto" "0.20.1"
 
-"@airgap/ethereum@0.14.0", "@airgap/ethereum@^0.14.0":
+"@airgap/ethereum@^0.14.0", "@airgap/ethereum@file:third_party/airgap-ethereum-0.14.0.tgz":
   version "0.14.0"
-  resolved "https://registry.yarnpkg.com/@airgap/ethereum/-/ethereum-0.14.0.tgz#2ad4d0d0b617b8d6f0efcdf0f7c0c8dee202f256"
-  integrity sha512-u1XP29sDxSPSOdsNV8B2MQm7z4lKEinX5owBkU9LnAIGOeDfX/3HLujEGj/i/IXD1E00kbBJXBmy0q4tY+pM7Q==
+  resolved "file:third_party/airgap-ethereum-0.14.0.tgz#4347f45dce7d5ca17c1946cbe91ec2aaa7096c86"
   dependencies:
     "@airgap/coinlib-core" "^0.14.0"
     "@airgap/crypto" "^0.14.0"
