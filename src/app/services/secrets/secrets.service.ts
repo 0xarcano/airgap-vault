@@ -152,18 +152,21 @@ export class SecretsService {
 
       return this.persist()
     } else {
-      const secureStorage: SecureStorage = await this.secureStorageService.get(secret.id, secret.isParanoia)
-
-      await secureStorage.setItem(secret.id, secret.secretHex)
-
-      secret.flushSecret()
-
+      // Reject duplicates before anything is written, so a rejected import leaves no orphaned
+      // encrypted copy of the seed under a fresh alias that no later delete would remove.
       if (this.secretsList.findIndex((item: MnemonicSecret) => item.fingerprint === secret.fingerprint) !== -1) {
+        secret.flushSecret()
         const title: string = this.translateService.instant('secret-service.alert.title')
         const message: string = this.translateService.instant('secret-service.alert.message')
         this.showAlert(title, message)
         throw new Error('Already added secret')
       }
+
+      const secureStorage: SecureStorage = await this.secureStorageService.get(secret.id, secret.isParanoia)
+
+      await secureStorage.setItem(secret.id, secret.secretHex)
+
+      secret.flushSecret()
 
       // It's a new secret, push to array
       if (this.secretsList.findIndex((item: MnemonicSecret) => item.id === secret.id) === -1) {

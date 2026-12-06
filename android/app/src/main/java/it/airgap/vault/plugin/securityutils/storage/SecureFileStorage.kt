@@ -120,7 +120,14 @@ class SecureFileStorage(private val masterSecret: Key?, private val salt: ByteAr
         thread {
             try {
                 val file = SecureFile(baseDir, hashForKey(fileKey))
-                val result = file.delete()
+                // The recoverable copy written by Storage.writeRecoverableString must go too,
+                // otherwise the deleted secret stays decryptable with the recovery password.
+                // delete() is true when the file is already absent, so secrets without a
+                // recovery copy still remove successfully.
+                val recoveryFile = SecureFile(baseDir, hashForKey("${fileKey}${Constants.RECOVERY_KEY_SUFFIX}"))
+                val secretDeleted = file.delete()
+                val recoveryDeleted = recoveryFile.delete()
+                val result = secretDeleted && recoveryDeleted
                 if (result) {
                     success()
                 } else {

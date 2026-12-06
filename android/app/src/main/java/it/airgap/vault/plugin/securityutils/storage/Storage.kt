@@ -127,7 +127,22 @@ class Storage(private val context: Context, private val storageAlias: String, pr
 
     fun removeString(fileKey: String, success: () -> Unit, error: (error: Exception) -> Unit) {
         val secureFileStorage = SecureFileStorage(getMasterKey(Cipher.DECRYPT_MODE), salt, baseDir)
-        secureFileStorage.remove(fileKey = fileKey, success = success, error = error)
+        secureFileStorage.remove(fileKey = fileKey, success = {
+            // One alias belongs to exactly one secret. Drop the recovery key, the salt,
+            // and the rest of the alias directory, then the Keystore entry. A leftover
+            // recovery_key plus the recovery password decrypts the seed. Cleanup failures
+            // are logged: the ciphertext is already gone, so the delete still succeeds.
+            try {
+                recoveryKeyFile.delete()
+                baseDir.deleteRecursively()
+                if (keyStore.containsAlias(keyStoreAlias)) {
+                    keyStore.deleteEntry(keyStoreAlias)
+                }
+            } catch (e: Exception) {
+                Log.d("SecureStorage", "cleanup after delete failed: ${e.message}")
+            }
+            success()
+        }, error = error)
     }
 
     private fun readFromSecureStorage(fileKey: String, success: (String) -> Unit, error: (Exception) -> Unit, requestAuthentication: (Int, () -> Unit, () -> Unit) -> Unit) {
