@@ -1,10 +1,12 @@
 Patched @airgap/ethereum 0.14.0 used by this branch instead of the npm release.
 
 Source: https://github.com/0xarcano/airgap-coin-lib
-Branch: security-hardening
-Commit: a01abb69c1402eda1f5b99daf27696fab7f6e337
+Branch: hardened
+Commit: ee7dc8ddb9935cd9f0a909919639d451ac69be5c
 
-The tarball is the published layout (packages/ethereum/dist after `npm run build`), packed with `npm pack`. It contains the SNT-1 and SNT-2 fixes. Yarn resolutions and the direct dependency both point at third_party/airgap-ethereum-0.14.0.tgz, so nested dependents (@airgap/optimism, @airgap/base, @airgap/bnb) load the same build. Other @airgap/* packages stay on npm 0.14.0.
+The tarball is the published layout (packages/ethereum/dist after `npm run build`), packed with `npm pack`. It contains the SNT-1, SNT-2, and SNT-3 fixes, and the ERC-20 transfer amount is the 32-byte word that executes. Yarn resolutions and the direct dependency both point at third_party/airgap-ethereum-0.14.0.tgz, so nested dependents (@airgap/optimism, @airgap/base, @airgap/bnb) load the same build. Other @airgap/* packages stay on npm 0.14.0.
+
+File checksum (the yarn.lock resolved hash): c2450b1816b46d10e533598557bfa601e9608e55
 
 Rebuild from that commit:
   cd packages/ethereum && npm run build && cd dist && npm pack --ignore-scripts

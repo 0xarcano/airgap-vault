@@ -134,7 +134,7 @@
 
 "@airgap/ethereum@^0.14.0", "@airgap/ethereum@file:third_party/airgap-ethereum-0.14.0.tgz":
   version "0.14.0"
-  resolved "file:third_party/airgap-ethereum-0.14.0.tgz#4347f45dce7d5ca17c1946cbe91ec2aaa7096c86"
+  resolved "file:third_party/airgap-ethereum-0.14.0.tgz#c2450b1816b46d10e533598557bfa601e9608e55"
   dependencies:
     "@airgap/coinlib-core" "^0.14.0"
     "@airgap/crypto" "^0.14.0"
