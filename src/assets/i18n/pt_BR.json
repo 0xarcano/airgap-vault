@@ -927,5 +927,10 @@
         "step2": "Copie o arquivo baixado do seu computador online para o dispositivo offline via cartao SD ou pen drive USB e substitua a instalacao anterior."
       }
     }
+  },
+  "legacy-plaintext-secrets": {
+    "title": "Segredos antigos estavam neste computador",
+    "message": "Segredos salvos por uma versão antiga do AirGap Vault estavam em texto puro neste computador. Eles ficam carregados só nesta sessão e foram removidos do armazenamento do navegador. Eles somem quando você fecha o aplicativo. Confirme que ainda tem sua frase de recuperação e trate as cópias anteriores neste computador como expostas.",
+    "button": "Entendi"
   }
 }

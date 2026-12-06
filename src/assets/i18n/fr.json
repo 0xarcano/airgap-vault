@@ -927,5 +927,10 @@
           "step2": "Copiez le fichier telecharge depuis votre ordinateur en ligne vers l'appareil hors ligne via une carte SD ou une cle USB et remplacez l'ancienne installation."
         }
       }
-    }
+    },
+  "legacy-plaintext-secrets": {
+    "title": "D'anciens secrets étaient stockés sur cet ordinateur",
+    "message": "Des secrets enregistrés par une ancienne version d'AirGap Vault étaient stockés en clair sur cet ordinateur. Ils ne sont chargés que pour cette session et ont été retirés du stockage du navigateur. Ils disparaîtront à la fermeture de l'application. Vérifiez que vous avez encore votre phrase de récupération et considérez les copies antérieures sur cet ordinateur comme exposées.",
+    "button": "J'ai compris"
   }
+}

@@ -29,7 +29,7 @@ import { AfterViewInit, Component, Inject, NgZone } from '@angular/core'
 import { AppPlugin, URLOpenListenerEvent } from '@capacitor/app'
 import { SplashScreenPlugin } from '@capacitor/splash-screen'
 import { StatusBarPlugin, Style } from '@capacitor/status-bar'
-import { ModalController, Platform } from '@ionic/angular'
+import { AlertController, ModalController, Platform } from '@ionic/angular'
 import { TranslateService } from '@ngx-translate/core'
 import { first } from 'rxjs/operators'
 import { register } from 'swiper/element/bundle'
@@ -43,6 +43,7 @@ import { ErrorCategory, handleErrorLocal } from './services/error-handler/error-
 import { IACService } from './services/iac/iac.service'
 import { VaultModulesService } from './services/modules/modules.service'
 import { NavigationService } from './services/navigation/navigation.service'
+import { legacyPlaintextSecretsWereRemoved } from './services/secure-storage/legacy-secret-migration'
 import { SaplingNativeService } from './services/sapling-native/sapling-native.service'
 import { SecretsService } from './services/secrets/secrets.service'
 import { StartupChecksService } from './services/startup-checks/startup-checks.service'
@@ -84,6 +85,7 @@ export class AppComponent implements AfterViewInit {
     private readonly moduleService: VaultModulesService,
     private readonly router: Router,
     private readonly modalController: ModalController,
+    private readonly alertController: AlertController,
     @Inject(APP_PLUGIN) private readonly app: AppPlugin,
     @Inject(SECURITY_UTILS_PLUGIN) private readonly securityUtils: SecurityUtilsPlugin,
     @Inject(SPLASH_SCREEN_PLUGIN) private readonly splashScreen: SplashScreenPlugin,
@@ -109,7 +111,26 @@ export class AppComponent implements AfterViewInit {
       await EdgeToEdge.setBackgroundColor({ color: '#311B58' })
     }
 
+    await this.warnAboutLegacyPlaintextSecrets()
     this.initChecks()
+  }
+
+  /**
+   * Shown once, only when startup actually deleted leftover v3.35.0 localStorage secrets.
+   * Those values now live in memory and disappear when the app process exits.
+   */
+  private async warnAboutLegacyPlaintextSecrets(): Promise<void> {
+    if (this.platform.is('hybrid') || !legacyPlaintextSecretsWereRemoved()) {
+      return
+    }
+
+    const alert = await this.alertController.create({
+      header: this.translateService.instant('legacy-plaintext-secrets.title'),
+      message: this.translateService.instant('legacy-plaintext-secrets.message'),
+      backdropDismiss: false,
+      buttons: [this.translateService.instant('legacy-plaintext-secrets.button')]
+    })
+    await alert.present()
   }
 
   public async initChecks(): Promise<void> {

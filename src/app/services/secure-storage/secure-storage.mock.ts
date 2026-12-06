@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core'
 
 import { ErrorCategory, handleErrorLocal } from './../error-handler/error-handler.service'
+import { migrateLegacyPlaintextSecrets, setLegacyPlaintextSecretsRemoved } from './legacy-secret-migration'
 import { SecureStorage } from './secure-storage.service'
 
 /**
@@ -19,6 +20,10 @@ export class SecureStorageServiceMock {
 
   constructor() {
     console.log('SecureStorageServiceMock constructor')
+    if (typeof localStorage !== 'undefined') {
+      const removed = migrateLegacyPlaintextSecrets(localStorage, inMemorySecrets)
+      setLegacyPlaintextSecretsRemoved(removed)
+    }
   }
 
   public isDeviceSecure(): Promise<any> {

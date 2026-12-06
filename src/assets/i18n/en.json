@@ -972,5 +972,10 @@
         "step2": "Copy the downloaded file from your online computer to the offline device via SD Card or USB Stick and replace the old installation."
       }
     }
+  },
+  "legacy-plaintext-secrets": {
+    "title": "Older secrets were stored on this computer",
+    "message": "Secrets saved by an older version of AirGap Vault were stored on this computer in plaintext. They are loaded for this session only and have been removed from browser storage. They will be gone when you close the app. Confirm that you still have your recovery phrase, and treat earlier copies on this computer as exposed.",
+    "button": "I understand"
   }
 }

@@ -927,5 +927,10 @@
         "step2": "Kopieren Sie die heruntergeladene Datei von Ihrem Online-Computer auf das Offline-Gerät über eine SD-Karte oder einen USB-Stick und ersetzen Sie die alte Installation."
       }
     }
+  },
+  "legacy-plaintext-secrets": {
+    "title": "Ältere Geheimnisse lagen auf diesem Computer",
+    "message": "Geheimnisse aus einer älteren Version von AirGap Vault lagen im Klartext auf diesem Computer. Sie sind nur für diese Sitzung geladen und wurden aus dem Browser-Speicher entfernt. Nach dem Schließen der App sind sie weg. Prüfen Sie, dass Sie Ihre Wiederherstellungsphrase noch haben, und behandeln Sie frühere Kopien auf diesem Computer als offengelegt.",
+    "button": "Verstanden"
   }
 }
