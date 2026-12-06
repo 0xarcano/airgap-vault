@@ -3,6 +3,14 @@ import { Injectable } from '@angular/core'
 import { ErrorCategory, handleErrorLocal } from './../error-handler/error-handler.service'
 import { SecureStorage } from './secure-storage.service'
 
+/**
+ * Used on every non-native platform (browser and the Electron build, where Ionic reports
+ * is('hybrid') === false). Secrets are kept in memory only: they must never be written to
+ * localStorage/IndexedDB, which Electron and browsers persist in plaintext on disk, and they
+ * must never be logged. This matches the Electron disclaimer that secrets are not persisted.
+ */
+const inMemorySecrets: Map<string, string> = new Map()
+
 @Injectable({
   providedIn: 'root'
 })
@@ -38,33 +46,30 @@ export class SecureStorageServiceMock {
         })
       },
       setItem(key: string, value: string): Promise<void> {
-        console.warn('SecureStorageServiceMock - setItem', key, value)
-        localStorage.setItem(alias + '-' + key, value)
+        inMemorySecrets.set(alias + '-' + key, value)
 
         return new Promise<void>((resolve) => {
           resolve()
         })
       },
       getItem(key: string): Promise<any> {
-        console.warn('SecureStorageServiceMock - getItem', key)
-        const result = localStorage.getItem(alias + '-' + key)
+        const result = inMemorySecrets.get(alias + '-' + key) ?? null
 
         return new Promise<any>((resolve) => {
           resolve({ value: result })
         })
       },
       setupRecoveryPassword(key: string, value: string): Promise<any> {
-        console.warn('SecureStorageServiceMock - setupRecoveryPassword', key, value)
         const recoverString = '' // TODO: mock it
-        localStorage.setItem(alias + '-' + key + '_' + recoverString, value)
+        inMemorySecrets.set(alias + '-' + key + '_' + recoverString, value)
 
         return new Promise<any>((resolve) => {
           resolve(recoverString)
         })
       },
       removeItem(key) {
-        console.warn('SecureStorageServiceMock - removeItem', key)
-        localStorage.removeItem(alias + '-' + key)
+        inMemorySecrets.delete(alias + '-' + key)
+        inMemorySecrets.delete(alias + '-' + key + '_')
 
         return new Promise<any>((resolve) => {
           resolve({})
@@ -83,7 +88,7 @@ export class SecureStorageServiceMock {
   }
 
   public wipe() {
-    console.log(`Deleting "secure storage" (browser).`)
+    inMemorySecrets.clear()
     localStorage.clear()
   }
 }
