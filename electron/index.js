@@ -92,6 +92,16 @@ async function createWindow() {
   })
 }
 
+// localStorage.clear() in the renderer only tombstones Chromium's LevelDB log.
+// Ask the session to delete the local-storage files when the user resets the vault.
+ipcMain.handle('vault-clear-storage-data', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return Promise.resolve()
+  }
+
+  return mainWindow.webContents.session.clearStorageData({ storages: ['localstorage'] })
+})
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some Electron APIs can only be used after this event occurs.

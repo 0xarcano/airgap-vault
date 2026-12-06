@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core'
 
 import { ErrorCategory, handleErrorLocal } from './../error-handler/error-handler.service'
+import { ElectronRequire, requestElectronStorageWipe } from './electron-storage-wipe'
 import { migrateLegacyPlaintextSecrets, setLegacyPlaintextSecretsRemoved } from './legacy-secret-migration'
 import { SecureStorage } from './secure-storage.service'
 
@@ -92,8 +93,12 @@ export class SecureStorageServiceMock {
     })
   }
 
-  public wipe() {
+  public async wipe(): Promise<void> {
     inMemorySecrets.clear()
-    localStorage.clear()
+    if (typeof localStorage !== 'undefined') {
+      localStorage.clear()
+    }
+    const nodeRequire = (globalThis as { require?: ElectronRequire }).require
+    await requestElectronStorageWipe(nodeRequire)
   }
 }
