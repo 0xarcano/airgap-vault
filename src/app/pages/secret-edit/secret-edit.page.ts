@@ -12,6 +12,7 @@ import { AdvancedModeType, VaultStorageKey, VaultStorageService } from 'src/app/
 import { Observable } from 'rxjs'
 import { first, map } from 'rxjs/operators'
 import { LifehashService } from 'src/app/services/lifehash/lifehash.service'
+import { DeviceService } from 'src/app/services/device/device.service'
 import { Router } from '@angular/router'
 
 export enum SecretEditAction {
@@ -49,7 +50,8 @@ export class SecretEditPage {
     private readonly lifehashService: LifehashService,
     private readonly platform: Platform,
     private readonly router: Router,
-    private readonly popoverController: PopoverController
+    private readonly popoverController: PopoverController,
+    private readonly deviceService: DeviceService
   ) {
     if (this.navigationService.getState()) {
       this.secret = this.navigationService.getState().secret
@@ -202,25 +204,40 @@ export class SecretEditPage {
   }
 
   private async showRecoveryKeyAlert(recoveryKey: string): Promise<void> {
-    const alert: HTMLIonAlertElement = await this.alertCtrl.create({
-      header: this.translateService.instant('secret-edit.secret-recovery-key.alert.title'),
-      subHeader: this.translateService.instant('secret-edit.secret-recovery-key.description'),
-      message: recoveryKey,
-      buttons: [
-        {
-          text: this.translateService.instant('secret-edit.secret-recovery-key.alert.copy'),
-          handler: () => {
-            this.clipboardService.copy(recoveryKey)
-            this.showToast('secret-edit.secret-recovery-key.copied')
+    // The recovery password is on screen until the alert closes. FLAG_SECURE covers the alert.
+    this.deviceService.enableScreenshotProtection({ routeBack: 'secret-edit' })
+    try {
+      const alert: HTMLIonAlertElement = await this.alertCtrl.create({
+        header: this.translateService.instant('secret-edit.secret-recovery-key.alert.title'),
+        subHeader: this.translateService.instant('secret-edit.secret-recovery-key.description'),
+        message: recoveryKey,
+        buttons: [
+          {
+            text: this.translateService.instant('secret-edit.secret-recovery-key.alert.copy'),
+            handler: () => {
+              this.clipboardService.copy(recoveryKey)
+              this.showToast('secret-edit.secret-recovery-key.copied')
+            }
+          },
+          {
+            text: this.translateService.instant('secret-edit.secret-recovery-key.alert.done'),
+            handler: () => {}
           }
+        ]
+      })
+      alert.onDidDismiss().then(
+        () => {
+          this.deviceService.disableScreenshotProtection()
         },
-        {
-          text: this.translateService.instant('secret-edit.secret-recovery-key.alert.done'),
-          handler: () => {}
+        () => {
+          this.deviceService.disableScreenshotProtection()
         }
-      ]
-    })
-    alert.present().catch(handleErrorLocal(ErrorCategory.IONIC_ALERT))
+      )
+      await alert.present()
+    } catch (error) {
+      this.deviceService.disableScreenshotProtection()
+      handleErrorLocal(ErrorCategory.IONIC_ALERT)(error)
+    }
   }
 
   async onChangeName(event: any) {
